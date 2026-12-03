@@ -1,19 +1,26 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta property="og:title" content="Delícias da Ely - Bolos Caseiros">
+    <meta property="og:description" content="Peça os melhores bolos de Anápolis direto pelo WhatsApp.">
+    <meta name="theme-color" content="#ff40f9">
+    
     <title>Delicias da Ely</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
     <style>
         :root {
-            --orange: #ff6600;
-            --green: #2e7d32; /*Cor dos Preços: Verde*/
-            --light-green: #e8f5e9;
-            --red: #d32f2f;
-            --Cor-do-Fundo: #feeefd;
-            --verde: #63d863;
-            --rodape: #910d80; /*Cor rosa*/
+            --orange: #d4a373; /* Tom Rose Gold / Café com Leite */
+            --green: #2d6a4f; /* Verde Escuro Profissional */
+            --light-green: #d8f3dc;
+            --red: #a4161a;
+            --Cor-do-Fundo: #FFF0FB; /* Branco Rosado muito leve */
+            --verde: #52b788;
+            --rodape: #4a044e; /* Roxo Profundo */
+            --accent: #ff40f9; /* Fúcsia para destaques */
+            --gold: #b08968;
         }
 
         * {
@@ -31,6 +38,25 @@
             overflow-x: hidden;
         }
 
+        /* --- ESTILO DO CARROSSEL --- */
+        .carousel-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding: 10px 15px 20px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .carousel-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel-item {
+            min-width: 180px;
+            scroll-snap-align: start;
+        }
+
         /* --- HEADER --- */
         .header {
             background: white;
@@ -38,13 +64,14 @@
             text-align: center;
             border-radius: 0 0 40px 40px;
             position: relative;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(74, 4, 78, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .status-badge {
-            position: absolute;
-            top: 15px;
-            left: 15px;
+            margin-top: 15px;
             padding: 5px 12px;
             border-radius: 20px;
             font-size: 13px;
@@ -52,9 +79,10 @@
             display: flex;
             align-items: center;
             gap: 6px;
+            width: fit-content;
         }
 
-        .status-aberto { background: var(--light-green); color: #2e7d32; }
+        .status-aberto { background: var(--light-green); color: var(--green); }
         .status-fechado { background: #ffebee; color: var(--red); }
 
         .dot {
@@ -74,12 +102,12 @@
 
         /* --- CARRINHO FLUTUANTE --- */
         .cart-btn {
-            position: fixed; /* Alterado para fixo */
+            position: fixed;
             top: 20px;
             right: 20px;
-            background: var(--orange);
+            background: var(--accent);
             color: white;
-            width: 50px; /* Um pouco maior para destaque */
+            width: 50px;
             height: 50px;
             border-radius: 50%;
             display: flex;
@@ -87,26 +115,25 @@
             align-items: center;
             font-size: 24px;
             cursor: pointer;
-            z-index: 999; /* Sempre acima de tudo */
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 999;
+            box-shadow: 0 4px 15px rgba(255, 64, 249, 0.4);
             transition: all 0.3s ease;
         }
 
-        /* Animação Vibrante/Pulsante */
         .cart-vibrant {
             animation: vibrateGlow 0.8s infinite alternate;
             border: 2px solid white;
         }
 
         @keyframes vibrateGlow {
-            0% { box-shadow: 0 0 5px var(--orange), 0 0 10px var(--orange); transform: scale(1); }
-            100% { box-shadow: 0 0 20px var(--orange), 0 0 30px #ff40f9; transform: scale(1.1); }
+            0% { box-shadow: 0 0 5px var(--accent), 0 0 10px var(--accent); transform: scale(1); }
+            100% { box-shadow: 0 0 20px var(--accent), 0 0 30px #910d80; transform: scale(1.1); }
         }
 
         .logo-circle {
             width: 130px;
             height: 130px;
-            background: var(--orange);
+            background: linear-gradient(135deg, var(--accent), var(--rodape));
             border-radius: 50%;
             margin: 0 auto;
             border: 4px solid white;
@@ -116,7 +143,7 @@
             align-items: center;
             color: white;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            overflow: hidden; /* Garante que a imagem fique redonda */
+            overflow: hidden;
         }
 
         .logo-circle img {
@@ -127,20 +154,21 @@
 
         .store-title {
             margin-top: 15px;
-            color: var(--orange);
+            color: var(--rodape);
             font-size: 24px;
             font-weight: bold;
+            font-family: 'Pacifico', cursive;
         }
 
         .store-meta {
             font-size: 14px;
-            color: #666;
+            color: #777;
             margin: 5px 0 20px;
         }
 
         /* --- PROMO BAR --- */
         .promo-banner {
-            background: var(--orange);
+            background: var(--accent);
             color: white;
             text-align: center;
             padding: 15px;
@@ -169,7 +197,30 @@
         .time-lbl { font-size: 10px; text-transform: uppercase; }
 
         /* --- INFO CARDS --- */
-        .info-cards { padding: 15px; }
+        .info-cards { padding: 15px; text-align: center; }
+        
+        /* BOTÃO CRIAR MEU BOLO */
+        .btn-criar-bolo {
+            background: linear-gradient(135deg, var(--accent), var(--rodape));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(145, 13, 128, 0.3);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+            width: 90%;
+        }
+        
+        .btn-criar-bolo:active {
+            transform: scale(0.95);
+        }
+
         .info-card {
             border: 2px solid;
             border-radius: 12px;
@@ -179,7 +230,7 @@
             margin-bottom: 10px;
         }
         .info-green { border-color: var(--green); color: var(--green); }
-        .info-orange { border-color: var(--orange); color: var(--orange); }
+        .info-orange { border-color: var(--gold); color: var(--gold); }
 
         /* --- PRODUCTS --- */
         .section-name {
@@ -190,33 +241,37 @@
 
         .combo-card {
             background: white;
-            border: 2px solid #eee;
+            border: 1px solid rgba(0,0,0,0.05);
             border-radius: 20px;
             margin: 0 15px 25px;
             padding: 15px;
-            text-align: left;
+            text-align: center;
             position: relative;
             animation: moveInOut 4s ease-in-out infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
         }
 
         @keyframes moveInOut {
             0% { transform: scale(1); }
-            50% { transform: scale(1.03); }
+            50% { transform: scale(1.02); }
             100% { transform: scale(1); }
         }
 
         .combo-img {
             width: 100%;
             height: 240px;
-            background: #f0f0f0;
+            background: #fdfdfd;
             border-radius: 15px;
             object-fit: cover;
             margin-bottom: 15px;
         }
 
-        .combo-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
-        .frete-label { color: #666; font-size: 14px; margin-bottom: 10px; }
-        .price-old { text-decoration: line-through; color: #999; font-size: 14px; }
+        .combo-title { font-size: 18px; font-weight: bold; color: var(--rodape); margin-bottom: 5px; }
+        .frete-label { color: var(--green); font-size: 14px; font-weight: bold; margin-bottom: 10px; }
+        .price-old { text-decoration: line-through; color: #bbb; font-size: 14px; display: none; }
         .price-new {
             background: var(--light-green);
             color: var(--green);
@@ -230,15 +285,16 @@
         .urgent { color: var(--red); font-size: 13px; font-weight: bold; margin-top: 5px; }
 
         .btn-add {
-            background: var(--verde);
+            background: var(--accent);
             color: white;
             border: none;
             width: 100%;
-            padding: 12px;
-            border-radius: 10px;
+            padding: 14px;
+            border-radius: 12px;
             font-weight: bold;
             margin-top: 10px;
             cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 64, 249, 0.2);
         }
 
         .grid-items {
@@ -252,26 +308,29 @@
             background: white;
             border-radius: 15px;
             padding: 12px;
-            text-align: left;
+            text-align: center;
             display: flex;
             flex-direction: column;
+            align-items: center;
+            height: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
         }
 
         .img-small {
             width: 100%;
             height: 140px;
-            background: #eee;
+            background: #fdfdfd;
             border-radius: 12px;
             margin-bottom: 10px;
             object-fit: cover;
         }
 
-        /* --- ANIMAÇÃO DO BOLO --- */
+        /* --- ANIMAÇÃO --- */
         .flying-cake {
             position: fixed;
             font-size: 32px; 
             z-index: 10000;
-            transition: all 1.2s ease-in-out; /* Transição suave para cada etapa */
+            transition: all 1.2s ease-in-out;
             pointer-events: none;
             transform: scale(1);
         }
@@ -367,22 +426,21 @@
             border-top-right-radius: 50px;
         }
 
-
-        .footer-links { margin-top: 15px; font-size: 14px; text-decoration: underline; }
+        .footer-links { margin-top: 15px; font-size: 14px; text-decoration: underline; opacity: 0.7; }
     
         .linha-rosa {
             width: 50%; 
             margin: 2px auto;
             border: 0; 
             height: 2px;
-            background-image: radial-gradient(circle, pink, transparent);
+            background-image: radial-gradient(circle, var(--accent), transparent);
         }
-    .linha-rosa-2 {
+        .linha-rosa-2 {
             width: 300px; 
             margin: 2px auto;
             border: 0; 
             height: 2px;
-            background-image: radial-gradient(circle, pink, transparent);
+            background-image: radial-gradient(circle, var(--accent), transparent);
         }
 
         /* MODAL FINALIZAR */
@@ -398,7 +456,6 @@
             flex-direction: column;
             padding: 30px;
             text-align: center;
-            overflow-y: auto;
         }
 
         .input-cliente {
@@ -409,18 +466,6 @@
             border-radius: 10px;
             font-size: 16px;
         }
-
-        .security-box {
-            background: #f9f9f9;
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 13px;
-            color: #555;
-            margin: 15px 0;
-            text-align: left;
-        }
-    
     </style>
 </head>
 <body>
@@ -428,73 +473,44 @@
     <div class="cart-btn" onclick="openCart()" id="floatingCart">🛒</div>
 
     <div class="header">
-        <div id="status-badge" class="status-badge status-aberto">
-            <div id="status-dot" class="dot dot-green"></div>
-            <span id="status-label">ABERTO</span>
-        </div>
-        
         <div class="logo-circle">
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyiE6cOUfaP9F-l-bziquUfvzasrYRPCZQ3eNI4G1ubodJMTL7ocnhlWY&s=10" alt="Logo">
         </div>
 
-        <div class="store-title" style="font-size: 40px; color: #ff40f9; padding: 20px;">Delicias da Ely</div>
+        <div id="status-badge" class="status-badge status-aberto">
+            <div id="status-dot" class="dot dot-green"></div>
+            <span id="status-label">ABERTO</span>
+        </div>
+
+        <div class="store-title" style="font-size: 40px; color: var(--accent); padding: 20px;">Delicias da Ely</div>
         <div class="store-meta"><hr class="linha-rosa"><br>📍 1,6km de você • Entrega grátis
             <p style="padding: 6px;"><br>⭐ 5.0 (1,392 avaliações)</p>
         </div>
     </div>
 
-    <div class="promo-banner">
-        <p>A promoção vai acabar em:</p>
-        <div class="countdown-container">
-            <div class="time-unit"><span class="time-val" id="h">00</span><span class="time-lbl">Horas</span></div>
-            <div class="time-unit"><span class="time-val" id="m">56</span><span class="time-lbl">Minutos</span></div>
-            <div class="time-unit"><span class="time-val" id="s">48</span><span class="time-lbl">Segundos</span></div>
-        </div>
-    </div>
-
     <div class="info-cards">
-        <div class="info-card info-green">Entrega Grátis para Anápolis</div>
-        <div class="info-card info-orange">Aproveite nossa promoção com preços imperdíveis!</div>
+        <button class="btn-criar-bolo">🎂 Criar meu Bolo 🎂</button>
+        <div class="info-card info-orange">Aproveite nossa promoção com preços imperdíveis de Hoje!</div>
     </div>
 
-    <div class="section-name" style="text-align: center; color: #ff40f9; font-size: 25px;">Ofertas de hoje <br>⬇💗⬇</div>
+    <div class="section-name" style="text-align: center; color: var(--accent); font-size: 25px;">Promoções de hoje <br>⬇💗⬇</div>
 
-    <div class="combo-card">
-        <img class="combo-img" src="https://guiadacozinha.com.br/wp-content/uploads/2019/11/bolo-romeu-julieta.jpg" alt="Combo Casal">
-        <div class="combo-title">Combo Casal - 2 Bolos de Pote + Bolo de Fubá</div>
-        <div class="frete-label">Frete Grátis</div>
-        <div class="price-old">de R$ 53,80 por</div>
-        <div class="price-new">R$ 32,90</div>
-        <div class="urgent">🔥 Apenas 1 unidade(s) com esse preço especial</div>
-        <button class="btn-add" onclick="addToCart('Combo Casal', 32.90, 'https://www.sabornamesa.com.br/media/k2/items/cache/7a0c9d8bd9eadf879f0011817e8c2396_L.jpg', event)">Adicionar ao carrinho</button>
-    </div>
-
-    <div class="combo-card" style="animation-delay: 1s;">
-        <img class="combo-img" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5Ey0MUNRWDhCOn8sdxfjdYsTiD0SPxM664ShkzQNaNKNqSs1dM8nPFzA&s=10" alt="Combo Família">
-        <div class="combo-title">Bolo Tradicional</div>
-        <div class="frete-label">Frete Grátis</div>
-        <div class="price-old">de R$ 24,80 por</div>
-        <div class="price-new">R$ 20,00</div>
-        <div class="urgent">🔥 Apenas 1 unidade(s) com esse preço especial</div>
-        <button class="btn-add" onclick="addToCart('Combo Família', 49.90, 'https://img.freepik.com/fotos-gratis/bolo-de-chocolate-caseiro-com-cobertura_23-2148769300.jpg', event)">Adicionar ao carrinho</button>
+    <div id="container-ofertas">
+        <div class="combo-card" id="prod-2000">
+            <img class="combo-img prod-img" src="" alt="Combo">
+            <div class="combo-title prod-nome">Carregando...</div>
+            <div class="price-old prod-preco-velho" style="display:none;"></div>
+            <div class="price-new prod-preco-novo">...</div>
+            <div class="urgent">🔥 Apenas 1 unidade(s) com esse preço especial</div>
+            <button class="btn-add" onclick="addToCartByElement('prod-2000', event)">Adicionar ao carrinho</button>
+        </div>
     </div>
 
     <hr class="linha-rosa-2">
-    <div class="section-name" style="text-align: center; color: #ff40f9; font-size: 25px;">Bolos<br>⬇💗⬇</div>
-    <div class="grid-items">
-        <div class="item-small">
-            <img class="img-small" src="https://img.freepik.com/fotos-gratis/bolo-de-cenoura-com-chocolate_23-2148769288.jpg">
-            <div class="combo-title" style="font-size: 15px;">Bolo Especial</div>
-            <div class="price-new" style="font-size: 18px;">R$ 15,90</div>
-            <button class="btn-add" onclick="addToCart('Bolo Especial', 15.90, 'https://img.freepik.com/fotos-gratis/bolo-de-cenoura-com-chocolate_23-2148769288.jpg', event)">Adicionar</button>
+    <div class="section-name" style="text-align: center; color: var(--accent); font-size: 25px;">Opções de Bolos<br>⬇💗⬇</div>
+    
+    <div class="carousel-container" id="carrossel-bolos">
         </div>
-        <div class="item-small">
-            <img class="img-small" src="https://img.freepik.com/fotos-gratis/bolo-caseiro-com-po-de-acucar_23-2148769298.jpg">
-            <div class="combo-title" style="font-size: 15px;">Bolo Caseiro</div>
-            <div class="price-new" style="font-size: 18px;">R$ 17,00</div>
-            <button class="btn-add" onclick="addToCart('Bolo Caseiro', 17.00, 'https://img.freepik.com/fotos-gratis/bolo-caseiro-com-po-de-acucar_23-2148769298.jpg', event)">Adicionar</button>
-        </div>
-    </div>
 
     <div id="cartModal" class="modal-cart">
         <div class="modal-header">
@@ -510,34 +526,22 @@
     </div>
     
     <hr class="linha-rosa-2" style="margin-top: 20px;">
-    <div class="section-name" style="text-align: center; color: #ff40f9; font-size: 25px;">Apronta Entrega<br>⬇💗⬇</div>
-    <div class="grid-items">
-        <div class="item-small">
-            <img class="img-small" src="https://img.freepik.com/fotos-gratis/bolo-de-cenoura-com-chocolate_23-2148769288.jpg">
-            <div class="combo-title" style="font-size: 15px;">Bolo Especial</div>
-            <div class="price-new" style="font-size: 18px;">R$ 15,90</div>
-            <button class="btn-add" onclick="addToCart('Bolo Especial', 15.90, 'https://img.freepik.com/fotos-gratis/bolo-de-cenoura-com-chocolate_23-2148769288.jpg', event)">Adicionar</button>
+    <div class="section-name" style="text-align: center; color: var(--accent); font-size: 25px;">Apronta Entrega<br>⬇💗⬇</div>
+    
+    <div class="carousel-container" id="carrossel-entrega">
         </div>
-        <div class="item-small">
-            <img class="img-small" src="https://img.freepik.com/fotos-gratis/bolo-caseiro-com-po-de-acucar_23-2148769298.jpg">
-            <div class="combo-title" style="font-size: 15px;">Bolo Caseiro</div>
-            <div class="price-new" style="font-size: 18px;">R$ 17,00</div>
-            <button class="btn-add" onclick="addToCart('Bolo Caseiro', 17.00, 'https://img.freepik.com/fotos-gratis/bolo-caseiro-com-po-de-acucar_23-2148769298.jpg', event)">Adicionar</button>
-        </div>
-    </div>
 
     <div id="finalizarModal">
         <h2 style="color: var(--rodape); margin-bottom: 20px;">Finalizar Pedido</h2>
-        
-        <div id="areaNome" style="margin-top: 30px;">
+        <p>Para entregar seus bolos, precisamos da sua localização:</p>
+        <button id="btnLoc" class="btn-add" onclick="pegarLocalizacao()" style="background: var(--gold);">Confirmar Localização Exata</button>
+        <div id="areaNome" style="display:none; margin-top: 30px;">
             <p>Quem irá receber o pedido?</p>
-            <input type="text" id="nomeCliente" class="input-cliente" placeholder="Digite seu nome (Obrigatório)" required>
-            <button class="btn-add" onclick="enviarPedidoWhatsApp()">Finalizar Pedido via WhatsApp</button>
+            <input type="text" id="nomeCliente" class="input-cliente" placeholder="Digite seu nome (Obrigatório)" autocomplete="name" required>
+            <button class="btn-add" onclick="enviarPedidoWhatsApp()">Finalizar Pedido</button>
         </div>
-        
         <button class="close-modal" onclick="fecharFinalizar()" style="margin-top: 40px; background: none; border: none; text-decoration: underline;">Voltar ao carrinho</button>
     </div>
-
 
     <footer>
         <p><strong>Delicias da Ely</strong></p>
@@ -546,16 +550,142 @@
     </footer>
 
     <script>
-        // --- LÓGICA DO STATUS (ABERTO/FECHADO) ---
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbyQzJuQYQjrsQjI_4hESmmWfsFXwhFbZ50EtYrRR23dHcRHv34f3GFcMWX-jZBEzgZF/exec';
+        const sheetURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFTtQ3feIaDWKjbS9DZ0WUY6RL79C-H3OhsBHaAedJ6a5xetTOzrn9Iv0m1l2JGwJMJHf5Rx_fVyum/pub?output=csv';
+        let configHorario = { aberto: "18:00", fechado: "23:59" };
+
+        async function fetchSheetData() {
+            try {
+                const response = await fetch(sheetURL);
+                const data = await response.text();
+                
+                // Divide as linhas da planilha de forma limpa
+                const lines = data.split(/\r?\n/);
+
+                lines.forEach((line, index) => {
+                    if (!line.trim()) return; 
+
+                    // CORREÇÃO CRUCIAL: Detecta se a planilha usa vírgula ou ponto-e-vírgula como separador
+                    let row = [];
+                    if (line.includes(';')) {
+                        row = line.split(';');
+                    } else {
+                        row = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+                    }
+                    
+                    // Limpa as aspas extras
+                    const cleanRow = row.map(cell => cell.replace(/^"|"$|'/g, '').trim());
+
+                    if (index === 0 && cleanRow[1]?.toLowerCase() === "id") return;
+
+                    // Mapeamento das colunas (B, C, D e E)
+                    const id = cleanRow[1]; 
+                    const img = cleanRow[2]; 
+                    const precoReal = cleanRow[3]; 
+                    const nome = cleanRow[4];      
+
+                    if (!id) return;
+
+                    if (id === "9000") {
+                        configHorario.aberto = img; 
+                        configHorario.fechado = precoReal;
+                        return;
+                    }
+
+                    let element = document.getElementById('prod-' + id);
+                    
+                    // --- CRIAÇÃO DINÂMICA DE PRODUTOS ---
+                    if (!element) {
+                        const idNum = parseInt(id);
+                        if (isNaN(idNum)) return; 
+                        
+                        // Regra Ofertas de Hoje (IDs como 1000+)
+                        if (idNum >= 1000) {
+                            const container = document.getElementById('container-ofertas');
+                            const div = document.createElement('div');
+                            div.className = 'combo-card';
+                            div.id = 'prod-' + id;
+                            div.innerHTML = `
+                                <img class="combo-img prod-img" src="" alt="Combo">
+                                <div class="combo-title prod-nome">...</div>
+                                <div class="frete-label">Entrega Grátis</div>
+                                <div class="price-old prod-preco-velho" style="display:none;"></div>
+                                <div class="price-new prod-preco-novo">...</div>
+                                <div class="urgent">🔥 Apenas 1 unidade(s) com esse preço especial</div>
+                                <button class="btn-add" onclick="addToCartByElement('prod-${id}', event)">Adicionar ao carrinho</button>
+                            `;
+                            container.appendChild(div);
+                            element = div;
+                        } 
+                        // Regra Carrossel de Bolos (100-199)
+                        else if (idNum >= 100 && idNum <= 199) {
+                            const container = document.getElementById('carrossel-bolos');
+                            const div = document.createElement('div');
+                            div.className = 'carousel-item';
+                            div.id = 'prod-' + id;
+                            div.innerHTML = `
+                                <div class="item-small">
+                                    <img class="img-small prod-img" src="">
+                                    <div class="combo-title prod-nome" style="font-size: 15px;">...</div>
+                                    <div class="price-old prod-preco-velho" style="display:none;"></div>
+                                    <div class="price-new prod-preco-novo" style="font-size: 18px;">...</div>
+                                    <button class="btn-add" onclick="addToCartByElement('prod-${id}', event)">Adicionar</button>
+                                </div>
+                            `;
+                            container.appendChild(div);
+                            element = div;
+                        }
+                        // Regra Carrossel Apronta Entrega (200-299)
+                        else if (idNum >= 200 && idNum <= 299) {
+                            const container = document.getElementById('carrossel-entrega');
+                            const div = document.createElement('div');
+                            div.className = 'carousel-item';
+                            div.id = 'prod-' + id;
+                            div.innerHTML = `
+                                <div class="item-small">
+                                    <img class="img-small prod-img" src="">
+                                    <div class="combo-title prod-nome" style="font-size: 15px;">...</div>
+                                    <div class="price-old prod-preco-velho" style="display:none;"></div>
+                                    <div class="price-new prod-preco-novo" style="font-size: 18px;">...</div>
+                                    <button class="btn-add" onclick="addToCartByElement('prod-${id}', event)">Adicionar</button>
+                                </div>
+                            `;
+                            container.appendChild(div);
+                            element = div;
+                        }
+                    }
+
+                    if (element) {
+                        if (img && img.startsWith('http')) element.querySelector('.prod-img').src = img;
+                        if (nome) element.querySelector('.prod-nome').innerText = nome;
+                        if (precoReal) element.querySelector('.prod-preco-novo').innerText = precoReal;
+                    }
+                });
+                checkStatus();
+            } catch (error) {
+                console.error("Erro ao carregar dados da planilha:", error);
+            }
+        }
+
+        // CORREÇÃO PRINCIPAL: Executa a busca dos dados assim que a página carrega
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchSheetData();
+            setInterval(countdown, 1000); // Ativa o cronômetro se houver
+        });
+
         function checkStatus() {
             const now = new Date();
-            const hour = now.getHours();
-            
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            const [hA, mA] = configHorario.aberto.split(':').map(Number);
+            const [hF, mF] = configHorario.fechado.split(':').map(Number);
+            const openTime = hA * 60 + mA;
+            const closeTime = hF * 60 + mF;
+
             const badge = document.getElementById('status-badge');
             const dot = document.getElementById('status-dot');
             const label = document.getElementById('status-label');
 
-            if (hour >= 18 && hour <= 23) {
+            if (currentTime >= openTime && currentTime <= closeTime) {
                 badge.className = "status-badge status-aberto";
                 dot.className = "dot dot-green";
                 label.innerText = "ABERTO";
@@ -566,64 +696,47 @@
             }
         }
 
-        // --- CONTAGEM REGRESSIVA ---
         let totalSec = (56 * 60) + 48;
         function countdown() {
             if(totalSec <= 0) return;
             totalSec--;
-            
-            const h = Math.floor(totalSec / 3600);
-            const m = Math.floor((totalSec % 3600) / 60);
-            const s = totalSec % 60;
-
-            document.getElementById('h').innerText = String(h).padStart(2, '0');
-            document.getElementById('m').innerText = String(m).padStart(2, '0');
-            document.getElementById('s').innerText = String(s).padStart(2, '0');
         }
 
-        // --- LÓGICA DO CARRINHO ---
         let cart = [];
         let userLocation = "";
 
+        function addToCartByElement(id, event) {
+            const el = document.getElementById(id);
+            const name = el.querySelector('.prod-nome').innerText;
+            const priceStr = el.querySelector('.prod-preco-novo').innerText.replace('R$ ', '').replace(',', '.').trim();
+            const price = parseFloat(priceStr) || 0;
+            const img = el.querySelector('.prod-img').src;
+            addToCart(name, price, img, event);
+        }
+
         function addToCart(name, price, img, event) {
-            // Criar o bolo voador
             const cake = document.createElement('div');
             cake.innerText = '🎂';
             cake.className = 'flying-cake';
-            
-            // Posição inicial: no botão clicado
             cake.style.left = event.clientX + 'px';
             cake.style.top = event.clientY + 'px';
             document.body.appendChild(cake);
-
             const cartBtn = document.querySelector('.cart-btn');
             const cartRect = cartBtn.getBoundingClientRect();
-
-            // --- ETAPA 1: IR PARA O MEIO E DAR ZOOM ---
             setTimeout(() => {
                 cake.style.left = '50%';
                 cake.style.top = '50%';
                 cake.style.transform = 'translate(-50%, -50%) scale(3) rotate(20deg)';
             }, 100);
-
-            // --- ETAPA 2: IR PARA O CARRINHO E ENCOLHER ---
             setTimeout(() => {
                 cake.style.left = (cartRect.left + 15) + 'px';
                 cake.style.top = (cartRect.top + 15) + 'px';
                 cake.style.transform = 'scale(0.2) rotate(360deg)';
                 cake.style.opacity = '0.5';
-            }, 1400); // Aguarda a primeira animação terminar
-
-            // Remover o elemento
+            }, 1400);
             setTimeout(() => cake.remove(), 2800);
-
-            // Adicionar ao array
             const itemExistente = cart.find(i => i.name === name);
-            if(itemExistente) {
-                itemExistente.qty++;
-            } else {
-                cart.push({ name, price, img, qty: 1 });
-            }
+            if(itemExistente) { itemExistente.qty++; } else { cart.push({ name, price, img, qty: 1 }); }
             renderCart();
         }
 
@@ -633,14 +746,7 @@
             const floatingCart = document.getElementById('floatingCart');
             list.innerHTML = '';
             let total = 0;
-
-            // Ativar ou desativar animação vibrante baseada na quantidade
-            if (cart.length > 0) {
-                floatingCart.classList.add('cart-vibrant');
-            } else {
-                floatingCart.classList.remove('cart-vibrant');
-            }
-
+            if (cart.length > 0) { floatingCart.classList.add('cart-vibrant'); } else { floatingCart.classList.remove('cart-vibrant'); }
             cart.forEach((item, index) => {
                 total += item.price * item.qty;
                 list.innerHTML += `
@@ -648,7 +754,7 @@
                         <img src="${item.img}" class="cart-item-img">
                         <div class="cart-item-info">
                             <strong>${item.name}</strong><br>
-                            <span style="color: var(--green)">R$ ${item.price.toFixed(2)}</span>
+                            <span style="color: var(--green)">R$ ${item.price.toFixed(2).replace('.', ',')}</span>
                             <div class="cart-controls">
                                 <button class="btn-qty" onclick="changeQty(${index}, -1)">-</button>
                                 <span>${item.qty}</span>
@@ -659,8 +765,7 @@
                     </div>
                 `;
             });
-
-            totalText.innerText = `Total: R$ ${total.toFixed(2)}`;
+            totalText.innerText = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
         }
 
         function changeQty(index, delta) {
@@ -674,48 +779,88 @@
             renderCart();
         }
 
-        function openCart() {
-            document.getElementById('cartModal').style.display = 'flex';
-        }
-
-        function closeCart() {
-            document.getElementById('cartModal').style.display = 'none';
-        }
-
-        // --- LÓGICA FINALIZAÇÃO ---
+        function openCart() { document.getElementById('cartModal').style.display = 'flex'; }
+        function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
         function abrirFinalizar() {
             if(cart.length === 0) return alert("Seu carrinho está vazio!");
             document.getElementById('finalizarModal').style.display = 'flex';
         }
+        function fecharFinalizar() { document.getElementById('finalizarModal').style.display = 'none'; }
 
-        function fecharFinalizar() {
-            document.getElementById('finalizarModal').style.display = 'none';
+        function pegarLocalizacao() {
+            const btn = document.getElementById('btnLoc');
+            btn.innerText = "Buscando localização...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    userLocation = `https://www.google.com/maps?q=${position.coords.latitude},${position.coords.longitude}`;
+                    btn.innerText = "Tudo Ok";
+                    btn.style.background = "var(--verde)";
+                    document.getElementById('areaNome').style.display = "block";
+                }, () => {
+                    alert("Ative a localização para continuar.");
+                    btn.innerText = "Confirmar Localização Exata";
+                });
+            }
         }
+
+        const LINKS_PAGAMENTO_FIXOS = {
+            "15.00": "https://mpago.la/exemplo15reais",
+            "20.00": "https://mpago.la/exemplo20reais",
+            "30.00": "https://mpago.la/exemplo30reais",
+            "45.00": "https://mpago.la/exemplo45reais",
+            "50.00": "https://mpago.la/exemplo50reais",
+            "60.00": "https://mpago.la/exemplo60reais"
+        };
 
         function enviarPedidoWhatsApp() {
             const nome = document.getElementById('nomeCliente').value;
             if(!nome) return alert("Por favor, digite seu nome.");
-
-            let texto = "*Novo Pedido - Delícias da Ely*\n\n";
-            texto += "*Cliente:* " + nome + "\n";
-            texto += "*Itens:*\n";
             
             let total = 0;
+            let itensTexto = "";
+            
             cart.forEach(item => {
-                texto += "- " + item.qty + "x " + item.name + " (R$ " + (item.price * item.qty).toFixed(2) + ")\n";
+                itensTexto += `- ${item.qty}x ${item.name} (R$ ${(item.price * item.qty).toFixed(2).replace('.', ',')})%0A`;
                 total += item.price * item.qty;
             });
-            
-            texto += "\n*Total: R$ " + total.toFixed(2) + "*";
-            
-            const fone = "5562995679219";
-            const mensagemFinal = encodeURIComponent(texto);
-            window.open("https://api.whatsapp.com/send?phone=" + fone + "&text=" + mensagemFinal, "_blank");
+
+            let totalChave = total.toFixed(2); 
+            let linkPagamento = LINKS_PAGAMENTO_FIXOS[totalChave];
+            let blocoPagamento = "";
+
+            if (linkPagamento) {
+                blocoPagamento = `*Link para Pagamento (Valor Exato):*%0A${linkPagamento}%0A%0A`;
+            } else {
+                blocoPagamento = `*Pagamento:*%0A_Aguarde o atendente enviar o link para o valor de R$ ${totalChave.replace('.', ',')}_%0A%0A`;
+            }
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    cliente: nome,
+                    localizacao: userLocation,
+                    itens: cart.map(item => `${item.qty}x ${item.name}`).join(', '),
+                    total: totalChave
+                })
+            });
+
+            let mensagem = `*Novo Pedido - Delícias da Ely*%0A%0A`;
+            mensagem += `*Cliente:* ${nome}%0A`;
+            mensagem += `*Localização:* ${userLocation}%0A%0A`;
+            mensagem += `*Itens:*%0A${itensTexto}%0A`;
+            mensagem += `*Total: R$ ${totalChave.replace('.', ',')}*%0A%0A`;
+            mensagem += blocoPagamento;
+            mensagem += `*Métodos de Entrega:*%0A`;
+            mensagem += `No momento, não fazemos entregas 😔%0A%0A`;
+            mensagem += `😍🤩 Mas você pode vir buscar aqui em casa ou solicitar um uber/99 para vir fazer a retirada no local.`;
+
+            window.open(`https://wa.me/5562995679219?text=${mensagem}`, '_blank');
         }
 
-        setInterval(checkStatus, 1000);
-        setInterval(countdown, 1000);
-        checkStatus();
     </script>
 </body>
 </html>
