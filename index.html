@@ -1,866 +1,2247 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-    <meta property="og:title" content="Delícias da Ely - Bolos Caseiros">
-    <meta property="og:description" content="Peça os melhores bolos de Anápolis direto pelo WhatsApp.">
-    <meta name="theme-color" content="#ff40f9">
-    
-    <title>Delicias da Ely</title>
-    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --orange: #d4a373; /* Tom Rose Gold / Café com Leite */
-            --green: #2d6a4f; /* Verde Escuro Profissional */
-            --light-green: #d8f3dc;
-            --red: #a4161a;
-            --Cor-do-Fundo: #FFF0FB; /* Branco Rosado muito leve */
-            --verde: #52b788;
-            --rodape: #4a044e; /* Roxo Profundo */
-            --accent: #ff40f9; /* Fúcsia para destaques */
-            --gold: #b08968;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>Mayckon Driver | Relatório de Viagens</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --app-bg: #F3F4F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F8FAFC;
+      --dark-header: #0F172A;
+      --dark-card: #1E293B;
+      --primary: #10B981;
+      --primary-dark: #059669;
+      --accent: #3B82F6;
+      --purple: #7C3AED;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Arial', sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
-        body {
-            background-color: var(--Cor-do-Fundo);
-            color: #333;
-            max-width: 450px;
-            margin: 0 auto;
-            overflow-x: hidden;
-        }
+    body {
+      background-color: #E2E8F0;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
 
-        /* --- ESTILO DO CARROSSEL --- */
-        .carousel-container {
-            display: flex;
-            overflow-x: auto;
-            gap: 15px;
-            padding: 10px 15px 20px;
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
-        }
+    /* Moldura estilo App Mobile */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      background-color: var(--app-bg);
+      position: relative;
+      padding-bottom: 92px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+      overflow-x: hidden;
+    }
 
-        .carousel-container::-webkit-scrollbar {
-            display: none;
-        }
+    /* Top App Bar */
+    .app-top-bar {
+      background: linear-gradient(160deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      padding: 18px 20px 28px 20px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      z-index: 10;
+    }
 
-        .carousel-item {
-            min-width: 180px;
-            scroll-snap-align: start;
-        }
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-        /* --- HEADER --- */
-        .header {
-            background: white;
-            padding-top: 40px;
-            text-align: center;
-            border-radius: 0 0 40px 40px;
-            position: relative;
-            box-shadow: 0 4px 15px rgba(74, 4, 78, 0.08);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+    .driver-profile-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
 
-        .status-badge {
-            margin-top: 15px;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            width: fit-content;
-        }
+    .avatar-ring {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      flex-shrink: 0;
+    }
 
-        .status-aberto { background: var(--light-green); color: var(--green); }
-        .status-fechado { background: #ffebee; color: var(--red); }
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--dark-header);
+      display: block;
+    }
 
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
+    .online-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 13px;
+      height: 13px;
+      background: var(--primary);
+      border: 2px solid var(--dark-header);
+      border-radius: 50%;
+    }
 
-        .dot-green { background: #4caf50; animation: blink 1.2s infinite; }
-        .dot-red { background: var(--red); }
+    .driver-info h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #FFFFFF;
+      line-height: 1.2;
+    }
 
-        @keyframes blink {
-            0% { opacity: 1; }
-            50% { opacity: 0.3; }
-            100% { opacity: 1; }
-        }
+    .driver-info p {
+      font-size: 0.78rem;
+      color: #94A3B8;
+      font-weight: 500;
+    }
 
-        /* --- CARRINHO FLUTUANTE --- */
-        .cart-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: var(--accent);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 24px;
-            cursor: pointer;
-            z-index: 999;
-            box-shadow: 0 4px 15px rgba(255, 64, 249, 0.4);
-            transition: all 0.3s ease;
-        }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34D399;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
 
-        .cart-vibrant {
-            animation: vibrateGlow 0.8s infinite alternate;
-            border: 2px solid white;
-        }
+    .status-pill span.pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10B981;
+      animation: pulseDot 1.8s infinite;
+    }
 
-        @keyframes vibrateGlow {
-            0% { box-shadow: 0 0 5px var(--accent), 0 0 10px var(--accent); transform: scale(1); }
-            100% { box-shadow: 0 0 20px var(--accent), 0 0 30px #910d80; transform: scale(1.1); }
-        }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
 
-        .logo-circle {
-            width: 130px;
-            height: 130px;
-            background: linear-gradient(135deg, var(--accent), var(--rodape));
-            border-radius: 50%;
-            margin: 0 auto;
-            border: 4px solid white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
+    /* Card Principal de Faturamento (Wallet Card) */
+    .wallet-card {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      margin: -18px 16px 16px 16px;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 12px 28px rgba(16, 185, 129, 0.28);
+      position: relative;
+      z-index: 20;
+    }
 
-        .logo-circle img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
 
-        .store-title {
-            margin-top: 15px;
-            color: var(--rodape);
-            font-size: 24px;
-            font-weight: bold;
-            font-family: 'Pacifico', cursive;
-        }
+    .wallet-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      opacity: 0.9;
+    }
 
-        .store-meta {
-            font-size: 14px;
-            color: #777;
-            margin: 5px 0 20px;
-        }
+    .period-badge {
+      background: rgba(15, 23, 42, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
 
-        /* --- PROMO BAR --- */
-        .promo-banner {
-            background: var(--accent);
-            color: white;
-            text-align: center;
-            padding: 15px;
-            margin-top: -15px;
-            margin-left: 15px;
-            margin-right: 15px;
-            border-radius: 20px;
-        }
+    .wallet-amount {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin: 4px 0 14px 0;
+      display: block;
+    }
 
-        .countdown-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 10px;
-        }
+    .wallet-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.16);
+      padding: 12px 10px;
+      border-radius: var(--radius-sm);
+    }
 
-        .time-unit {
-            background: black;
-            border-radius: 6px;
-            padding: 5px 10px;
-            min-width: 55px;
-        }
+    .metric-box {
+      text-align: center;
+    }
 
-        .time-unit span { display: block; }
-        .time-val { font-size: 20px; font-weight: bold; }
-        .time-lbl { font-size: 10px; text-transform: uppercase; }
+    .metric-box:not(:last-child) {
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
 
-        /* --- INFO CARDS --- */
-        .info-cards { padding: 15px; text-align: center; }
-        
-        /* BOTÃO CRIAR MEU BOLO */
-        .btn-criar-bolo {
-            background: linear-gradient(135deg, var(--accent), var(--rodape));
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 50px;
-            font-size: 18px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            cursor: pointer;
-            box-shadow: 0 6px 20px rgba(145, 13, 128, 0.3);
-            margin-bottom: 20px;
-            transition: transform 0.3s ease;
-            width: 90%;
-        }
-        
-        .btn-criar-bolo:active {
-            transform: scale(0.95);
-        }
+    .metric-box span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.88;
+      margin-bottom: 2px;
+    }
 
-        .info-card {
-            border: 2px solid;
-            border-radius: 12px;
-            padding: 12px;
-            text-align: center;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-        .info-green { border-color: var(--green); color: var(--green); }
-        .info-orange { border-color: var(--gold); color: var(--gold); }
+    .metric-box strong {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
 
-        /* --- PRODUCTS --- */
-        .section-name {
-            padding: 15px;
-            font-size: 22px;
-            font-weight: bold;
-        }
+    /* Views das Abas */
+    .tab-view {
+      display: none;
+      padding: 0 16px 20px 16px;
+      animation: fadeIn 0.22s ease;
+    }
 
-        .combo-card {
-            background: white;
-            border: 1px solid rgba(0,0,0,0.05);
-            border-radius: 20px;
-            margin: 0 15px 25px;
-            padding: 15px;
-            text-align: center;
-            position: relative;
-            animation: moveInOut 4s ease-in-out infinite;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.03);
-        }
+    .tab-view.active {
+      display: block;
+    }
 
-        @keyframes moveInOut {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
-        }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .combo-img {
-            width: 100%;
-            height: 240px;
-            background: #fdfdfd;
-            border-radius: 15px;
-            object-fit: cover;
-            margin-bottom: 15px;
-        }
+    /* Seções e Cabeçalhos internos */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 12px 0;
+    }
 
-        .combo-title { font-size: 18px; font-weight: bold; color: var(--rodape); margin-bottom: 5px; }
-        .frete-label { color: var(--green); font-size: 14px; font-weight: bold; margin-bottom: 10px; }
-        .price-old { text-decoration: line-through; color: #bbb; font-size: 14px; display: none; }
-        .price-new {
-            background: var(--light-green);
-            color: var(--green);
-            padding: 5px 15px;
-            border-radius: 8px;
-            display: inline-block;
-            font-size: 24px;
-            font-weight: 900;
-            margin: 5px 0;
-        }
-        .urgent { color: var(--red); font-size: 13px; font-weight: bold; margin-top: 5px; }
+    .section-header h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
 
-        .btn-add {
-            background: var(--accent);
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 14px;
-            border-radius: 12px;
-            font-weight: bold;
-            margin-top: 10px;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(255, 64, 249, 0.2);
-        }
+    .section-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: #E2E8F0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
 
-        .grid-items {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            padding: 0 15px;
-        }
+    /* Card Genérico App */
+    .app-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
 
-        .item-small {
-            background: white;
-            border-radius: 15px;
-            padding: 12px;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            height: 100%;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
-        }
+    /* Card Veículos */
+    .vehicle-showcase {
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
 
-        .img-small {
-            width: 100%;
-            height: 140px;
-            background: #fdfdfd;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            object-fit: cover;
-        }
+    .vehicle-showcase:active {
+      transform: scale(0.99);
+    }
 
-        /* --- ANIMAÇÃO --- */
-        .flying-cake {
-            position: fixed;
-            font-size: 32px; 
-            z-index: 10000;
-            transition: all 1.2s ease-in-out;
-            pointer-events: none;
-            transform: scale(1);
-        }
+    .vehicle-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-        /* --- MODAL DO CARRINHO --- */
-        .modal-cart {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: white;
-            z-index: 2000;
-            display: none;
-            flex-direction: column;
-            padding: 20px;
-        }
+    .vehicle-thumb-box {
+      width: 112px;
+      height: 76px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      border: 1px solid #334155;
+    }
 
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 15px;
-            margin-bottom: 15px;
-        }
+    .vehicle-thumb-box img {
+      width: 96px;
+      height: 70px;
+      object-fit: contain;
+      transition: opacity 0.4s ease;
+    }
 
-        .close-modal {
-            background: #eee;
-            padding: 5px 15px;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+    .zoom-hint {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #FFF;
+      font-size: 0.62rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
 
-        .cart-items-list {
-            flex: 1;
-            overflow-y: auto;
-        }
+    .vehicle-meta {
+      flex: 1;
+      min-width: 0;
+    }
 
-        .cart-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
-        }
+    .vehicle-item-line {
+      margin-bottom: 6px;
+    }
 
-        .cart-item-img {
-            width: 70px;
-            height: 70px;
-            border-radius: 10px;
-            object-fit: cover;
-        }
+    .vehicle-item-line:last-child {
+      margin-bottom: 0;
+    }
 
-        .cart-item-info {
-            flex: 1;
-        }
+    .vehicle-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: block;
+    }
 
-        .cart-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 5px;
-        }
+    .plate-tag {
+      display: inline-block;
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      border-top: 4px solid #1D4ED8;
+      color: #0F172A;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
 
-        .btn-qty {
-            background: #eee;
-            border: none;
-            width: 25px;
-            height: 25px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
+    .card-expand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #F1F5F9;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
 
-        .btn-remove {
-            color: var(--red);
-            font-size: 18px;
-            cursor: pointer;
-            margin-left: auto;
-        }
+    .card-expand-bar svg {
+      transition: transform 0.25s ease;
+    }
 
-        /* --- FOOTER --- */
-        Footer {
-            background: var(--rodape);
-            color: white;
-            padding: 40px 20px;
-            text-align: center;
-            margin-top: 30px;
-            border-top-left-radius: 50px;
-            border-top-right-radius: 50px;
-        }
+    .expanded .card-expand-bar svg {
+      transform: rotate(180deg);
+    }
 
-        .footer-links { margin-top: 15px; font-size: 14px; text-decoration: underline; opacity: 0.7; }
-    
-        .linha-rosa {
-            width: 50%; 
-            margin: 2px auto;
-            border: 0; 
-            height: 2px;
-            background-image: radial-gradient(circle, var(--accent), transparent);
-        }
-        .linha-rosa-2 {
-            width: 300px; 
-            margin: 2px auto;
-            border: 0; 
-            height: 2px;
-            background-image: radial-gradient(circle, var(--accent), transparent);
-        }
+    .collapsible-content {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
 
-        /* MODAL FINALIZAR */
-        #finalizarModal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: white;
-            z-index: 3000;
-            display: none;
-            flex-direction: column;
-            padding: 30px;
-            text-align: center;
-        }
+    .expanded .collapsible-content {
+      display: block;
+    }
 
-        .input-cliente {
-            width: 100%;
-            padding: 15px;
-            margin: 20px 0;
-            border: 2px solid #eee;
-            border-radius: 10px;
-            font-size: 16px;
-        }
-    </style>
+    .btn-app-primary {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--dark-header);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-app-primary:active {
+      transform: scale(0.98);
+    }
+
+    .spec-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+
+    .spec-box-title {
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid #E2E8F0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .spec-row strong {
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* Lista de Corridas (Estilo Histórico Uber/99) */
+    .trips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .trip-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .trip-card:active {
+      transform: scale(0.99);
+    }
+
+    .trip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .trip-passenger-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .trip-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: block;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .passenger-highlight {
+      color: #1E3A8A;
+      background-color: #DBEAFE;
+      border: 1.5px solid #1E3A8A;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .trip-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      background: #F1F5F9;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .trip-price-box {
+      text-align: right;
+      flex-shrink: 0;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .trip-price-label {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .trip-price-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .trip-body {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .trip-card.expanded .trip-body {
+      display: block;
+    }
+
+    .card-footer-toggle {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #F8FAFC;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .toggle-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+
+    .trip-card.expanded .toggle-arrow {
+      transform: rotate(180deg);
+      color: var(--primary-dark);
+    }
+
+    /* Timeline de Rota Estilo App de Corrida */
+    .timeline {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 14px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 8px;
+      bottom: 18px;
+      width: 2px;
+      background: #CBD5E1;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -22px;
+      top: 5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+
+    .timeline-dot.dot-start {
+      background: var(--primary);
+      box-shadow: 0 0 0 1.5px var(--primary);
+    }
+
+    .timeline-dot.dot-stop {
+      background: var(--accent);
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+
+    .timeline-dot.dot-end {
+      background: var(--danger);
+      border-radius: 4px;
+      box-shadow: 0 0 0 1.5px var(--danger);
+    }
+
+    .location-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .location-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .btn-map {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #EFF6FF;
+      color: var(--accent);
+      border: 1px solid #BFDBFE;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .km-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: #F1F5F9;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+
+    .return-red-ball {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--danger);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* Bloco de Resumo Financeiro da Corrida */
+    .trip-calc-summary {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .trip-calc-summary-title {
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .trip-calc-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .trip-obs-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .trip-obs-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-size: 0.78rem;
+    }
+
+    .btn-view-obs {
+      background: var(--dark-header);
+      color: #FFFFFF;
+      border: none;
+      padding: 5px 14px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Aba Serviços */
+    .service-banner {
+      background: linear-gradient(135deg, #FEF2F2, #FEE2E2);
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .service-banner-badge {
+      background: var(--danger);
+      color: #FFF;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .service-item-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .service-item-card img {
+      width: 68px;
+      height: 68px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .service-item-card h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .service-item-card p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .service-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #ECFDF5;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* Aba PIX & Gestão */
+    .pix-hero-card {
+      background: linear-gradient(145deg, #5B21B6 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.25);
+      margin-bottom: 16px;
+    }
+
+    .pix-hero-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .pix-hero-card p {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .pix-copy-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 6px 6px 6px 14px;
+      margin: 14px 0;
+      gap: 8px;
+    }
+
+    .pix-key-text {
+      flex: 1;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-align: left;
+    }
+
+    .btn-pix-copy {
+      background: #FFFFFF;
+      color: #5B21B6;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pix-recipient {
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .nubank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      color: #5B21B6;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .nubank-badge img {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+    }
+
+    /* Botões de Gestão do Mês */
+    .admin-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-folder-full {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-action-archive {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-action-clear {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Aba Perfil / Sobre Mim */
+    .prints-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .prints-row img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .fare-compare-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .fare-compare-card img {
+      width: 180px;
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .badge-bad {
+      display: inline-block;
+      background: #FEE2E2;
+      color: #DC2626;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .badge-good {
+      display: inline-block;
+      background: #D1FAE5;
+      color: #059669;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .rules-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .rules-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    .map-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .map-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Bottom Navigation Bar (Estilo App Nativo) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)) 6px;
+      z-index: 1000;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+    }
+
+    .nav-btn .nav-icon-wrap {
+      padding: 4px 14px;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .nav-btn.active .nav-icon-wrap {
+      background: #ECFDF5;
+    }
+
+    /* Modais & Bottom Sheets */
+    .image-modal, .obs-modal, .password-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .image-modal.active, .obs-modal.active, .password-modal.active {
+      display: flex;
+    }
+
+    .modal-img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 20px;
+      object-fit: contain;
+      background: #0F172A;
+      border: 2px solid #FFFFFF;
+    }
+
+    .modal-close-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: none;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sheet-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: var(--shadow-lg);
+      text-align: left;
+    }
+
+    .sheet-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .password-input {
+      width: 100%;
+      padding: 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .password-input:focus {
+      border-color: var(--primary);
+    }
+
+    .sheet-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      background: #F1F5F9;
+      color: var(--text-secondary);
+      border: none;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Tela Cheia: Histórico */
+    .full-screen-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--app-bg);
+      z-index: 8000;
+      overflow-y: auto;
+      padding: 20px 16px 40px 16px;
+    }
+
+    .full-screen-modal.active {
+      display: block;
+    }
+
+    .history-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .history-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .btn-back-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .month-folder {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    /* Toast Notificação App */
+    .pix-toast {
+      position: fixed;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark-header);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      z-index: 99999;
+      transition: top 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      white-space: nowrap;
+    }
+
+    .pix-toast.active {
+      top: 20px;
+    }
+
+    .pix-toast-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .loading, .error-msg {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
 
-    <div class="cart-btn" onclick="openCart()" id="floatingCart">🛒</div>
+  <div class="app-shell">
+    <!-- Cabeçalho Superior Estilo App -->
+    <header class="app-top-bar">
+      <div class="top-bar-row">
+        <div class="driver-profile-mini" onclick="openModal()">
+          <div class="avatar-ring">
+            <img class="avatar-img" id="profile-img" src="https://i.ibb.co/N20Gwqbb/Screenshot-20261102-010721.png" alt="Foto de Perfil Mayckon">
+            <span class="online-dot"></span>
+          </div>
+          <div class="driver-info">
+            <h1>Mayckon</h1>
+            <p>Motorista Particular • Uber & 99</p>
+          </div>
+        </div>
+        <div class="status-pill">
+          <span class="pulse"></span>
+          24H ATIVO
+        </div>
+      </div>
+    </header>
 
-    <div class="header">
-        <div class="logo-circle">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyiE6cOUfaP9F-l-bziquUfvzasrYRPCZQ3eNI4G1ubodJMTL7ocnhlWY&s=10" alt="Logo">
+    <!-- Card Principal de Resumo Financeiro (Sempre visível no topo) -->
+    <section class="wallet-card">
+      <div class="wallet-top">
+        <span class="wallet-label">Total a Pagar (c/ Desconto)</span>
+        <span class="period-badge">01/11 a 30/11/2026</span>
+      </div>
+      <strong class="wallet-amount" id="total-amount">R$ 0,00</strong>
+
+      <div class="wallet-metrics-grid">
+        <div class="metric-box">
+          <span>KMs Totais</span>
+          <strong id="cell-a50">-</strong>
+        </div>
+        <div class="metric-box">
+          <span>Base (R$ 2/km)</span>
+          <strong id="val-sem-desconto">-</strong>
+        </div>
+        <div class="metric-box">
+          <span>Desconto</span>
+          <strong id="val-com-desconto">-</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 1: CORRIDAS E VEÍCULOS -->
+    <main id="tab-corridas" class="tab-view active">
+      <!-- Card Retrátil dos Veículos -->
+      <div class="app-card vehicle-showcase" onclick="toggleCard(this)">
+        <div class="vehicle-top">
+          <div class="vehicle-thumb-box" onclick="event.stopPropagation(); openModalCar()" title="Toque para ampliar">
+            <img id="car-rotating-img" src="https://i.ibb.co/qXgRPtv/1000140110-removebg-preview.png" alt="Veículo Mayckon">
+            <span class="zoom-hint">Ampliar</span>
+          </div>
+          <div class="vehicle-meta">
+            <div class="vehicle-item-line">
+              <span class="vehicle-name">Volkswagen Gol G6 2015</span>
+              <span class="plate-tag">OVV7G08</span>
+            </div>
+            <div class="vehicle-item-line">
+              <span class="vehicle-name">Honda CB 300F 2025</span>
+              <span class="plate-tag">TFM1C81</span>
+            </div>
+          </div>
         </div>
 
-        <div id="status-badge" class="status-badge status-aberto">
-            <div id="status-dot" class="dot dot-green"></div>
-            <span id="status-label">ABERTO</span>
+        <div class="card-expand-bar">
+          <span>Ver consumo, custos por km e baixar fotos</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </div>
 
-        <div class="store-title" style="font-size: 40px; color: var(--accent); padding: 20px;">Delicias da Ely</div>
-        <div class="store-meta"><hr class="linha-rosa"><br>📍 1,6km de você • Entrega grátis
-            <p style="padding: 6px;"><br>⭐ 5.0 (1,392 avaliações)</p>
+        <div class="collapsible-content" onclick="event.stopPropagation()">
+          <button class="btn-app-primary" onclick="downloadCarImages()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Baixar Fotos dos Veículos
+          </button>
+
+          <div class="spec-box">
+            <div class="spec-box-title">Consumo Real no Dia a Dia</div>
+            <ul class="spec-list">
+              <li>• <strong>Na cidade:</strong> Gasolina ~10,6 km/l</li>
+              <li>• <strong>Na estrada:</strong> Gasolina ~12,9 km/l</li>
+            </ul>
+            <div class="spec-row">
+              <span>Valor da Gasolina:</span>
+              <strong style="color: var(--danger);">R$ 6,85</strong>
+            </div>
+            <div class="spec-row">
+              <span>Custo por km na cidade:</span>
+              <strong>R$ 0,65 / km</strong>
+            </div>
+            <div class="spec-row">
+              <span>Custo por km na BR:</span>
+              <strong>R$ 0,53 / km</strong>
+            </div>
+            <div class="spec-row">
+              <span>Geral (manutenção, óleo e pneus):</span>
+              <strong>R$ 1,00 / km</strong>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Lista de Corridas do Mês -->
+      <div class="section-header">
+        <h2>Corridas do Mês</h2>
+        <span class="section-badge">Toque para detalhes</span>
+      </div>
+
+      <div id="trips-container" class="trips-list">
+        <div class="loading">Carregando dados das viagens...</div>
+      </div>
+    </main>
+
+    <!-- ABA 2: SERVIÇOS DISPONÍVEIS -->
+    <section id="tab-servicos" class="tab-view">
+      <div class="section-header">
+        <h2>Serviços & Socorro</h2>
+        <span class="section-badge">Carro & Moto</span>
+      </div>
+
+      <div class="service-banner">
+        <div class="service-banner-badge">24H</div>
+        <div>
+          <strong style="display: block; font-size: 0.88rem; color: #991B1B;">Atendimento 24 Horas</strong>
+          <span style="font-size: 0.78rem; color: #7F1D1D;">Atendo a qualquer hora, só ligar e estou pronto para lhe ajudar.</span>
+        </div>
+      </div>
+
+      <div class="service-item-card">
+        <img src="https://i.ibb.co/gMz5CF0s/istockphoto-2205879175-612x612.jpg" alt="Faço Entrega">
+        <div>
+          <h4>Faço Entrega</h4>
+          <p>Transporte rápido e seguro de encomendas, volumes e cargas leves que caibam no carro ou moto.</p>
+        </div>
+      </div>
+
+      <div class="service-item-card">
+        <img src="https://i.ibb.co/q3LVfr9N/capa-uber-99-v3.png" alt="Uber Particular 24H">
+        <div>
+          <h4>Uber Particular 24H</h4>
+          <p>Viagens seguras e confortáveis com total segurança e tranquilidade.</p>
+          <span class="service-tag">Carro • Moto</span>
+        </div>
+      </div>
+
+      <div class="service-item-card">
+        <img src="https://i.ibb.co/TpqXSyX/D-NQ-NP-724229-MLB89345755358-082025-O.webp" alt="Reboco Carro com Cinta">
+        <div>
+          <h4>Reboco Carro com Cinta</h4>
+          <p>Reboque especializado utilizando cinta própria para tirar você do sufoco.</p>
+        </div>
+      </div>
+
+      <div class="service-item-card">
+        <img src="https://i.ibb.co/j9rTjMXp/16740793d5a0d0455f9dbe89467400e4.jpg" alt="Remendo Pneus sem Câmara">
+        <div>
+          <h4>Remendo de Pneus sem Câmara</h4>
+          <p>Conserto rápido e prático direto na estrada para tirar do prejuízo.</p>
+        </div>
+      </div>
+
+      <div class="service-item-card">
+        <img src="https://i.ibb.co/qMHKT01r/images-4.jpg" alt="Serviços Gerais">
+        <div>
+          <h4>Faço qualquer coisa que dê dinheiro</h4>
+          <p>Seu bolso é meu guia.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: PAGAMENTO PIX & ARQUIVO -->
+    <section id="tab-pix" class="tab-view">
+      <div class="section-header">
+        <h2>Pagamento Rápido</h2>
+        <span class="section-badge">PIX Direto</span>
+      </div>
+
+      <div class="pix-hero-card">
+        <h3>Transferência via PIX</h3>
+        <p>Copie a chave abaixo para realizar o pagamento:</p>
+
+        <div class="pix-copy-box">
+          <span class="pix-key-text" id="pix-key">62995679219</span>
+          <button class="btn-pix-copy" onclick="copyPix()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar
+          </button>
+        </div>
+
+        <div class="pix-recipient">
+          <p style="font-size: 0.72rem; opacity: 0.85;">Confirme o nome antes de enviar:</p>
+          <strong style="font-size: 0.88rem; display: block; margin-top: 2px;">MAYCKON JHONATAS SILVA RAMOS</strong>
+          <div class="nubank-badge">
+            <img src="https://s3.amazonaws.com//beta-img.b2bstack.net/uploads/production/provider/image/36/o2hFZ2Wc.png" alt="Nubank">
+            <span>Nubank</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Gestão & Histórico</h2>
+        <span class="section-badge">Administração</span>
+      </div>
+
+      <div class="admin-actions-grid">
+        <button class="btn-folder-full" onclick="openHistoryModal()">
+          <span style="display: flex; align-items: center; gap: 10px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#F59E0B" stroke="#D97706" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Pasta de Meses Arquivados
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
+        <button class="btn-action-archive" onclick="openPasswordModal('archive')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+          Arquivar Mês
+        </button>
+
+        <button class="btn-action-clear" onclick="openPasswordModal('clear')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Zerar Mês
+        </button>
+      </div>
+    </section>
+
+    <!-- ABA 4: PERFIL, TARIFAS E MAPAS -->
+    <section id="tab-perfil" class="tab-view">
+      <div class="section-header">
+        <h2>Sobre o Motorista</h2>
+        <span class="section-badge">Uber & 99</span>
+      </div>
+
+      <div class="app-card">
+        <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 6px;">Meu foco na Uber e 99</h3>
+        <p style="font-size: 0.84rem; color: var(--text-secondary);">Eu trabalho como motorista de aplicativo pelas plataformas Uber e 99. Mantenho o foco total na direção e fico calado durante a corrida toda, só respondo o que me perguntam para garantir uma viagem tranquila e segura para todos.</p>
+
+        <p style="font-size: 0.82rem; font-weight: 800; text-align: center; margin-top: 14px;">Meu Perfil Uber e 99</p>
+        <div class="prints-row">
+          <img src="https://i.ibb.co/gLwp88SF/Screenshot-20261103-124636.png" alt="Print Perfil Uber">
+          <img src="https://i.ibb.co/FpgD3FG/Screenshot-20261103-123719.png" alt="Print Perfil 99">
+        </div>
+      </div>
+
+      <div class="app-card">
+        <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 6px;">Como os Aplicativos me pagam</h3>
+        <p style="font-size: 0.84rem; color: var(--text-secondary);">Eu aceito as corridas que me pagam R$ 2,00 por Km rodado. Veja exemplos reais:</p>
+
+        <div class="fare-compare-card">
+          <p style="font-size: 0.8rem; color: var(--text-secondary);">Não compensa ir, pois paga apenas:</p>
+          <span class="badge-bad">R$ 1,34/km</span><br>
+          <img src="https://i.ibb.co/0V8kV9DX/Screenshot-20261102-162755.png" alt="Print corrida 1">
+        </div>
+
+        <div class="fare-compare-card">
+          <p style="font-size: 0.8rem; color: var(--text-secondary);">Corrida ótima, pagando acima de:</p>
+          <span class="badge-good">R$ 2,00/km</span><br>
+          <img src="https://i.ibb.co/fVX966yK/1793658949328.jpg" alt="Print corrida 2">
+        </div>
+      </div>
+
+      <div class="app-card">
+        <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 10px;">Regras de Tarifa & Retorno</h3>
+        <ul class="rules-list">
+          <li>Eu cobro o mesmo valor que o aplicativo me paga.</li>
+          <li>Valor base cobrado: <strong>R$ 2,00 por km rodado</strong>.</li>
+          <li>Se houver o acréscimo de <strong>+ R$ 4,00 do Etanol</strong> ao final da corrida, é porque eu não estava em operação (trabalhando) no momento.</li>
+          <li>Caso não haja esse valor adicional, é porque após o desembarque permaneci conectado e trabalhando nos aplicativos (Uber/99) ou eu já estava trabalhando antes.</li>
+          <li><strong>Os +4 reais é para pagar só o combustível de volta. Não irei cobrar os 2 reais por kM para voltar para casa.</strong></li>
+        </ul>
+      </div>
+
+      <div class="app-card">
+        <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 6px;">Localizações</h3>
+        <div class="map-item">
+          <span>Onde eu morava no Pará</span>
+          <a href="https://maps.app.goo.gl/7yjLuY6wmJWD3EnJA" target="_blank" class="btn-map">Ver Mapa</a>
+        </div>
+        <div class="map-item">
+          <span>Onde estou morando atualmente de aluguel</span>
+          <a href="https://maps.app.goo.gl/5NkJKUdPWCJ3Drdj9?g_st=ac" target="_blank" class="btn-map">Ver Mapa</a>
+        </div>
+        <div class="map-item">
+          <span>Onde irei morar (Construtora Realiza)</span>
+          <a href="https://maps.app.goo.gl/YHpSGtRxgDpuGxao6?g_st=ac" target="_blank" class="btn-map">Ver Mapa</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de Navegação Inferior Fixa -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('corridas', this)">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
+        </div>
+        <span>Corridas</span>
+      </button>
+
+      <button class="nav-btn" onclick="switchTab('servicos', this)">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+        </div>
+        <span>Serviços</span>
+      </button>
+
+      <button class="nav-btn" onclick="switchTab('pix', this)">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+        </div>
+        <span>MEU PIX</span>
+      </button>
+
+      <button class="nav-btn" onclick="switchTab('perfil', this)">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+        <span>Sobre Mim</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Tela Cheia: Histórico de Corridas Arquivadas -->
+  <div class="full-screen-modal" id="history-modal">
+    <div class="history-inner">
+      <div class="history-topbar">
+        <button class="btn-back-app" onclick="closeHistoryModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Voltar
+        </button>
+        <button class="btn-del-app" onclick="promptDeleteFolder()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Apagar
+        </button>
+      </div>
+
+      <h2 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 14px;">Histórico de Corridas</h2>
+
+      <div class="app-card">
+        <h3 style="font-size: 0.9rem; font-weight: 800; margin-bottom: 10px;">Pastas de Meses Arquivados</h3>
+        <div id="history-months-list">
+          <p style="font-size: 0.85rem; color: var(--text-secondary);" id="no-history-msg">Nenhum mês arquivado ainda.</p>
+        </div>
+      </div>
+
+      <div id="archived-trips-detail"></div>
     </div>
+  </div>
 
-    <div class="info-cards">
-        <button class="btn-criar-bolo">🎂 Criar meu Bolo 🎂</button>
-        <div class="info-card info-orange">Aproveite nossa promoção com preços imperdíveis de Hoje!</div>
+  <!-- Modal de Senha -->
+  <div class="password-modal" id="password-modal">
+    <div class="sheet-card">
+      <h3 id="password-modal-title">Digite a Senha</h3>
+      <p id="password-modal-desc">Digite a senha para prosseguir com a ação.</p>
+      <input type="password" id="archive-pass-input" class="password-input" placeholder="••••••••">
+      <div class="sheet-btns">
+        <button class="btn-cancel" onclick="closePasswordModal()">Cancelar</button>
+        <button class="btn-confirm" onclick="verifyPasswordAction()">Confirmar</button>
+      </div>
     </div>
+  </div>
 
-    <div class="section-name" style="text-align: center; color: var(--accent); font-size: 25px;">Promoções de hoje <br>⬇💗⬇</div>
+  <!-- Modal de Ampliar Foto -->
+  <div class="image-modal" id="image-modal" onclick="closeModal(event)">
+    <button class="modal-close-btn" onclick="closeModalDirect()" aria-label="Fechar">&times;</button>
+    <img class="modal-img" id="modal-img-src" src="" alt="Imagem Ampliada">
+  </div>
 
-    <div id="container-ofertas">
-        <div class="combo-card" id="prod-2000">
-            <img class="combo-img prod-img" src="" alt="Combo">
-            <div class="combo-title prod-nome">Carregando...</div>
-            <div class="price-old prod-preco-velho" style="display:none;"></div>
-            <div class="price-new prod-preco-novo">...</div>
-            <div class="urgent">🔥 Apenas 1 unidade(s) com esse preço especial</div>
-            <button class="btn-add" onclick="addToCartByElement('prod-2000', event)">Adicionar ao carrinho</button>
-        </div>
+  <!-- Modal de Observação -->
+  <div class="obs-modal" id="obs-modal" onclick="closeObsModal(event)">
+    <div class="sheet-card">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        Observação da Corrida
+      </h3>
+      <p id="obs-modal-text" style="white-space: pre-wrap; word-break: break-word; color: var(--text-primary);"></p>
+      <button class="btn-app-primary" onclick="closeObsModalDirect()">Fechar</button>
     </div>
+  </div>
 
-    <hr class="linha-rosa-2">
-    <div class="section-name" style="text-align: center; color: var(--accent); font-size: 25px;">Opções de Bolos<br>⬇💗⬇</div>
-    
-    <div class="carousel-container" id="carrossel-bolos">
-        </div>
+  <!-- Toast Notificação -->
+  <div id="pix-toast" class="pix-toast">
+    <div class="pix-toast-icon">✓</div>
+    <span>Chave PIX copiada com sucesso!</span>
+  </div>
 
-    <div id="cartModal" class="modal-cart">
-        <div class="modal-header">
-            <h2>Meu Carrinho</h2>
-            <span class="close-modal" onclick="closeCart()">Voltar</span>
-        </div>
-        <div id="cartItemsList" class="cart-items-list">
-        </div>
-        <div style="margin-top: 20px; text-align: right;">
-            <h3 id="totalPrice">Total: R$ 0,00</h3>
-            <button class="btn-add" onclick="abrirFinalizar()" style="margin-top: 20px;">Finalizar Pedido</button>
-        </div>
-    </div>
-    
-    <hr class="linha-rosa-2" style="margin-top: 20px;">
-    <div class="section-name" style="text-align: center; color: var(--accent); font-size: 25px;">Apronta Entrega<br>⬇💗⬇</div>
-    
-    <div class="carousel-container" id="carrossel-entrega">
-        </div>
+  <script>
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFTtQ3feIaDWKjbS9DZ0WUY6RL79C-H3OhsBHaAedJ6a5xetTOzrn9Iv0m1l2JGwJMJHf5Rx_fVyum/pub?output=csv';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQzJuQYQjrsQjI_4hESmmWfsFXwhFbZ50EtYrRR23dHcRHv34f3GFcMWX-jZBEzgZF/exec';
 
-    <div id="finalizarModal">
-        <h2 style="color: var(--rodape); margin-bottom: 20px;">Finalizar Pedido</h2>
-        <p>Para entregar seus bolos, precisamos da sua localização:</p>
-        <button id="btnLoc" class="btn-add" onclick="pegarLocalizacao()" style="background: var(--gold);">Confirmar Localização Exata</button>
-        <div id="areaNome" style="display:none; margin-top: 30px;">
-            <p>Quem irá receber o pedido?</p>
-            <input type="text" id="nomeCliente" class="input-cliente" placeholder="Digite seu nome (Obrigatório)" autocomplete="name" required>
-            <button class="btn-add" onclick="enviarPedidoWhatsApp()">Finalizar Pedido</button>
-        </div>
-        <button class="close-modal" onclick="fecharFinalizar()" style="margin-top: 40px; background: none; border: none; text-decoration: underline;">Voltar ao carrinho</button>
-    </div>
+    let currentActionType = '';
 
-    <footer>
-        <p><strong>Delicias da Ely</strong></p>
-        <p><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="20" style="vertical-align: middle; margin-right: 5px;"> 62 99567-9219</p>
-        <div class="footer-links">Termos de Uso | Política de Privacidade</div>
-    </footer>
+    // Navegação por Abas estilo Aplicativo
+    function switchTab(tabName, btnElement) {
+      document.querySelectorAll('.tab-view').forEach(view => view.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
 
-    <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbyQzJuQYQjrsQjI_4hESmmWfsFXwhFbZ50EtYrRR23dHcRHv34f3GFcMWX-jZBEzgZF/exec';
-        const sheetURL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFTtQ3feIaDWKjbS9DZ0WUY6RL79C-H3OhsBHaAedJ6a5xetTOzrn9Iv0m1l2JGwJMJHf5Rx_fVyum/pub?output=csv';
-        let configHorario = { aberto: "18:00", fechado: "23:59" };
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btnElement.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-        async function fetchSheetData() {
-            try {
-                const response = await fetch(sheetURL);
-                const data = await response.text();
-                
-                // Divide as linhas da planilha de forma limpa
-                const lines = data.split(/\r?\n/);
+    // Rotação das imagens dos veículos
+    const carImages = [
+      "https://i.ibb.co/qXgRPtv/1000140110-removebg-preview.png",
+      "https://i.ibb.co/FL9VLjVD/1000141701-removebg-preview.png"
+    ];
+    let currentCarIndex = 0;
 
-                lines.forEach((line, index) => {
-                    if (!line.trim()) return; 
+    setInterval(() => {
+      const imgElement = document.getElementById('car-rotating-img');
+      if (imgElement) {
+        imgElement.style.opacity = '0';
+        setTimeout(() => {
+          currentCarIndex = (currentCarIndex + 1) % carImages.length;
+          imgElement.src = carImages[currentCarIndex];
+          imgElement.style.opacity = '1';
+        }, 400);
+      }
+    }, 2600);
 
-                    // CORREÇÃO CRUCIAL: Detecta se a planilha usa vírgula ou ponto-e-vírgula como separador
-                    let row = [];
-                    if (line.includes(';')) {
-                        row = line.split(';');
-                    } else {
-                        row = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
-                    }
-                    
-                    // Limpa as aspas extras
-                    const cleanRow = row.map(cell => cell.replace(/^"|"$|'/g, '').trim());
+    function openModalCar() {
+      const modal = document.getElementById('image-modal');
+      const currentCarSrc = document.getElementById('car-rotating-img').src;
+      document.getElementById('modal-img-src').src = currentCarSrc;
+      modal.classList.add('active');
+    }
 
-                    if (index === 0 && cleanRow[1]?.toLowerCase() === "id") return;
+    function downloadCarImages() {
+      carImages.forEach((url, index) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.download = `Carro_Mayckon_${index + 1}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    }
 
-                    // Mapeamento das colunas (B, C, D e E)
-                    const id = cleanRow[1]; 
-                    const img = cleanRow[2]; 
-                    const precoReal = cleanRow[3]; 
-                    const nome = cleanRow[4];      
+    function openModal() {
+      const modal = document.getElementById('image-modal');
+      const profileSrc = document.getElementById('profile-img').src;
+      document.getElementById('modal-img-src').src = profileSrc;
+      modal.classList.add('active');
+    }
 
-                    if (!id) return;
+    function closeModalDirect() {
+      document.getElementById('image-modal').classList.remove('active');
+    }
 
-                    if (id === "9000") {
-                        configHorario.aberto = img; 
-                        configHorario.fechado = precoReal;
-                        return;
-                    }
+    function closeModal(event) {
+      if (event.target.id === 'image-modal') {
+        closeModalDirect();
+      }
+    }
 
-                    let element = document.getElementById('prod-' + id);
-                    
-                    // --- CRIAÇÃO DINÂMICA DE PRODUTOS ---
-                    if (!element) {
-                        const idNum = parseInt(id);
-                        if (isNaN(idNum)) return; 
-                        
-                        // Regra Ofertas de Hoje (IDs como 1000+)
-                        if (idNum >= 1000) {
-                            const container = document.getElementById('container-ofertas');
-                            const div = document.createElement('div');
-                            div.className = 'combo-card';
-                            div.id = 'prod-' + id;
-                            div.innerHTML = `
-                                <img class="combo-img prod-img" src="" alt="Combo">
-                                <div class="combo-title prod-nome">...</div>
-                                <div class="frete-label">Entrega Grátis</div>
-                                <div class="price-old prod-preco-velho" style="display:none;"></div>
-                                <div class="price-new prod-preco-novo">...</div>
-                                <div class="urgent">🔥 Apenas 1 unidade(s) com esse preço especial</div>
-                                <button class="btn-add" onclick="addToCartByElement('prod-${id}', event)">Adicionar ao carrinho</button>
-                            `;
-                            container.appendChild(div);
-                            element = div;
-                        } 
-                        // Regra Carrossel de Bolos (100-199)
-                        else if (idNum >= 100 && idNum <= 199) {
-                            const container = document.getElementById('carrossel-bolos');
-                            const div = document.createElement('div');
-                            div.className = 'carousel-item';
-                            div.id = 'prod-' + id;
-                            div.innerHTML = `
-                                <div class="item-small">
-                                    <img class="img-small prod-img" src="">
-                                    <div class="combo-title prod-nome" style="font-size: 15px;">...</div>
-                                    <div class="price-old prod-preco-velho" style="display:none;"></div>
-                                    <div class="price-new prod-preco-novo" style="font-size: 18px;">...</div>
-                                    <button class="btn-add" onclick="addToCartByElement('prod-${id}', event)">Adicionar</button>
-                                </div>
-                            `;
-                            container.appendChild(div);
-                            element = div;
-                        }
-                        // Regra Carrossel Apronta Entrega (200-299)
-                        else if (idNum >= 200 && idNum <= 299) {
-                            const container = document.getElementById('carrossel-entrega');
-                            const div = document.createElement('div');
-                            div.className = 'carousel-item';
-                            div.id = 'prod-' + id;
-                            div.innerHTML = `
-                                <div class="item-small">
-                                    <img class="img-small prod-img" src="">
-                                    <div class="combo-title prod-nome" style="font-size: 15px;">...</div>
-                                    <div class="price-old prod-preco-velho" style="display:none;"></div>
-                                    <div class="price-new prod-preco-novo" style="font-size: 18px;">...</div>
-                                    <button class="btn-add" onclick="addToCartByElement('prod-${id}', event)">Adicionar</button>
-                                </div>
-                            `;
-                            container.appendChild(div);
-                            element = div;
-                        }
-                    }
+    function openHistoryModal() {
+      document.getElementById('history-modal').classList.add('active');
+      renderHistoryFolders();
+    }
 
-                    if (element) {
-                        if (img && img.startsWith('http')) element.querySelector('.prod-img').src = img;
-                        if (nome) element.querySelector('.prod-nome').innerText = nome;
-                        if (precoReal) element.querySelector('.prod-preco-novo').innerText = precoReal;
-                    }
-                });
-                checkStatus();
-            } catch (error) {
-                console.error("Erro ao carregar dados da planilha:", error);
-            }
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.remove('active');
+    }
+
+    function openPasswordModal(action) {
+      currentActionType = action;
+      document.getElementById('archive-pass-input').value = '';
+
+      const title = document.getElementById('password-modal-title');
+      const desc = document.getElementById('password-modal-desc');
+
+      if (action === 'archive') {
+        title.innerText = 'Digite a Senha (Arquivar)';
+        desc.innerText = 'Digite a senha para arquivar as corridas do mês atual.';
+      } else {
+        title.innerText = 'Digite a Senha (Zerar Mês)';
+        desc.innerText = '⚠️ Atenção: Isso limpará os registros do mês atual!';
+      }
+
+      document.getElementById('password-modal').classList.add('active');
+    }
+
+    function closePasswordModal() {
+      document.getElementById('password-modal').classList.remove('active');
+    }
+
+    function verifyPasswordAction() {
+      const pass = document.getElementById('archive-pass-input').value;
+      if (pass === 'H@va1lhas') {
+        closePasswordModal();
+        if (currentActionType === 'archive') {
+          archiveCurrentTrips();
+          showPixToast('Corridas arquivadas com sucesso!');
+        } else {
+          clearSpreadsheetData();
+        }
+      } else {
+        showPixToast('Senha incorreta! Tente novamente.');
+      }
+    }
+
+    function archiveCurrentTrips() {
+      const monthYear = 'Novembro_2026';
+      let history = JSON.parse(localStorage.getItem('trips_history') || '{}');
+      const containerHTML = document.getElementById('trips-container').innerHTML;
+      history[monthYear] = containerHTML;
+      localStorage.setItem('trips_history', JSON.stringify(history));
+      renderHistoryFolders();
+    }
+
+    function clearSpreadsheetData() {
+      if (APPS_SCRIPT_URL.includes('COLE_AQUI')) {
+        showPixToast('Por favor, configure a URL no código do site primeiro.');
+        return;
+      }
+
+      showPixToast('Zerando o mês... Aguarde um instante.');
+
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }).then(() => {
+        showPixToast('Mês zerado com sucesso! Atualizando...');
+        setTimeout(() => location.reload(), 1500);
+      }).catch(err => {
+        showPixToast('Erro ao zerar o mês: ' + err);
+      });
+    }
+
+    function renderHistoryFolders() {
+      const history = JSON.parse(localStorage.getItem('trips_history') || '{}');
+      const monthsList = document.getElementById('history-months-list');
+      const keys = Object.keys(history);
+
+      if (keys.length === 0) {
+        monthsList.innerHTML = '<p style="font-size: 0.85rem; color: var(--text-secondary);">Nenhum mês arquivado ainda.</p>';
+        document.getElementById('archived-trips-detail').innerHTML = '';
+        return;
+      }
+
+      monthsList.innerHTML = '';
+      keys.forEach(month => {
+        const folder = document.createElement('div');
+        folder.className = 'month-folder';
+        folder.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#F59E0B" stroke="#D97706" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <span>${month.replace('_', ' ')}</span>
+        `;
+        folder.onclick = () => showArchivedMonth(month);
+        monthsList.appendChild(folder);
+      });
+    }
+
+    function showArchivedMonth(month) {
+      const history = JSON.parse(localStorage.getItem('trips_history') || '{}');
+      const detail = document.getElementById('archived-trips-detail');
+      detail.innerHTML = `<h4 style="margin: 14px 0 10px 0; font-size: 0.95rem;">Corridas de ${month.replace('_', ' ')}:</h4>` + (history[month] || '');
+    }
+
+    function promptDeleteFolder() {
+      const history = JSON.parse(localStorage.getItem('trips_history') || '{}');
+      const keys = Object.keys(history);
+
+      if (keys.length === 0) {
+        showPixToast('Não há nenhuma pasta no histórico para apagar.');
+        return;
+      }
+
+      let formattedList = keys.map((k, i) => `${i + 1}. ${k.replace('_', ' ')}`).join('\n');
+      let folderName = prompt("Digite o nome ou o número da pasta que deseja apagar:\n\nPastas disponíveis:\n" + formattedList);
+
+      if (!folderName) return;
+
+      folderName = folderName.trim();
+      let targetKey = '';
+
+      if (!isNaN(folderName) && parseInt(folderName) > 0 && parseInt(folderName) <= keys.length) {
+        targetKey = keys[parseInt(folderName) - 1];
+      } else {
+        targetKey = keys.find(k => k.toLowerCase() === folderName.toLowerCase() || k.replace('_', ' ').toLowerCase() === folderName.toLowerCase());
+      }
+
+      if (targetKey) {
+        if (confirm(`Tem certeza que deseja apagar a pasta "${targetKey.replace('_', ' ')}"?`)) {
+          delete history[targetKey];
+          localStorage.setItem('trips_history', JSON.stringify(history));
+          renderHistoryFolders();
+          document.getElementById('archived-trips-detail').innerHTML = '';
+          showPixToast('Pasta removida com sucesso!');
+        }
+      } else {
+        showPixToast('Pasta não encontrada. Certifique-se de digitar o nome ou número correto.');
+      }
+    }
+
+    function openObsModal(text) {
+      document.getElementById('obs-modal-text').innerText = text || 'Nenhuma observação informada.';
+      document.getElementById('obs-modal').classList.add('active');
+    }
+
+    function closeObsModalDirect() {
+      document.getElementById('obs-modal').classList.remove('active');
+    }
+
+    function closeObsModal(event) {
+      if (event.target.id === 'obs-modal') {
+        closeObsModalDirect();
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModalDirect();
+        closeHistoryModal();
+        closePasswordModal();
+        closeObsModalDirect();
+      }
+    });
+
+    function parseCurrency(val) {
+      if (!val) return 0;
+      const clean = val.replace(/[^\d,. -]/g, '').replace(',', '.');
+      return parseFloat(clean) || 0;
+    }
+
+    function parseNumber(val) {
+      if (!val) return 0;
+      const clean = val.replace(/[^\d,. -]/g, '').replace(',', '.');
+      return parseFloat(clean) || 0;
+    }
+
+    function formatCurrency(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function copyPix() {
+      const pixKey = document.getElementById('pix-key').innerText;
+      navigator.clipboard.writeText(pixKey).then(() => {
+        showPixToast();
+      }).catch(() => {
+        showPixToast('Erro ao copiar a chave PIX!');
+      });
+    }
+
+    function showPixToast(customMsg) {
+      const toast = document.getElementById('pix-toast');
+      toast.querySelector('span').innerText = customMsg || 'Chave PIX copiada com sucesso!';
+      toast.classList.add('active');
+      setTimeout(() => {
+        toast.classList.remove('active');
+      }, 3000);
+    }
+
+    function toggleCard(cardElement) {
+      cardElement.classList.toggle('expanded');
+    }
+
+    Papa.parse(CSV_URL, {
+      download: true,
+      skipEmptyLines: true,
+      complete: function(results) {
+        const data = results.data;
+        const container = document.getElementById('trips-container');
+        let grandTotal = 0;
+        let grandKmsTotal = 0;
+        let grandExtraReturnTotal = 0;
+        let grandReturnHomeCount = 0;
+
+        if (!data || data.length === 0) {
+          container.innerHTML = '<div class="error-msg">Nenhuma viagem encontrada.</div>';
+          return;
         }
 
-        // CORREÇÃO PRINCIPAL: Executa a busca dos dados assim que a página carrega
-        window.addEventListener('DOMContentLoaded', () => {
-            fetchSheetData();
-            setInterval(countdown, 1000); // Ativa o cronômetro se houver
+        const obsMap = {};
+        for (let r = 49; r < Math.min(data.length, 100); r++) {
+          const rowObs = data[r];
+          if (rowObs && rowObs.length >= 2) {
+            const dateId = rowObs[0] ? rowObs[0].trim() : '';
+            const obsText = rowObs[1] ? rowObs[1].trim() : '';
+            if (dateId) {
+              obsMap[dateId] = obsText;
+            }
+          }
+        }
+
+        container.innerHTML = '';
+
+        data.forEach((row, index) => {
+          if (index >= 48) return;
+          if (!row || row.length < 2) return;
+
+          const rawPrice = row[0] ? row[0].trim() : '';
+          if (!rawPrice.startsWith('R$')) return;
+
+          const priceVal = parseCurrency(rawPrice);
+          grandTotal += priceVal;
+
+          const dateTimeStr = row[1] ? row[1].trim() : '';
+          const passengerName = row[2] ? row[2].trim() : '';
+          const tripTitleText = passengerName
+            ? `Corrida para <span class="passenger-highlight">${passengerName}</span>`
+            : `Viagem ${index + 1}`;
+
+          const tripObs = obsMap[dateTimeStr] || 'Nenhuma observação registrada para esta corrida.';
+
+          const routePoints = [];
+          let tripKmTotal = 0;
+          let hasReturnHome = false;
+
+          let i = 3;
+          while (i < row.length) {
+            const name = row[i] ? row[i].trim() : '';
+            const link = row[i + 1] ? row[i + 1].trim() : '';
+            const kmText = row[i + 2] ? row[i + 2].trim() : '';
+
+            if (name) {
+              routePoints.push({
+                name: name,
+                link: link,
+                kmToNext: kmText
+              });
+
+              if (
+                name.toLowerCase().includes('volta para casa') ||
+                name.toLowerCase().includes('voltando pra casa') ||
+                kmText.toLowerCase().includes('volta para casa') ||
+                kmText.toLowerCase().includes('voltando pra casa')
+              ) {
+                hasReturnHome = true;
+              }
+
+              if (kmText && !isNaN(parseNumber(kmText))) {
+                const parsedKm = parseNumber(kmText);
+                tripKmTotal += parsedKm;
+              }
+            }
+
+            i += 3;
+          }
+
+          if (routePoints.length === 0 && row.length >= 4) {
+            for (let j = 3; j < row.length; j += 2) {
+              const name = row[j] ? row[j].trim() : '';
+              const link = row[j + 1] ? row[j + 1].trim() : '';
+              if (name) {
+                routePoints.push({ name, link, kmToNext: '' });
+                if (name.toLowerCase().includes('volta para casa') || name.toLowerCase().includes('voltando pra casa')) {
+                  hasReturnHome = true;
+                }
+              }
+            }
+          }
+
+          if (routePoints.length === 0) return;
+
+          grandKmsTotal += tripKmTotal;
+          if (hasReturnHome) {
+            grandExtraReturnTotal += 4;
+            grandReturnHomeCount++;
+          }
+
+          const tripCard = document.createElement('div');
+          tripCard.className = 'trip-card';
+          tripCard.setAttribute('onclick', 'toggleCard(this)');
+
+          let timelineHtml = '';
+          const totalPoints = routePoints.length;
+
+          routePoints.forEach((point, pIndex) => {
+            const mapButton = point.link
+              ? `<a href="${point.link}" target="_blank" class="btn-map" onclick="event.stopPropagation()">
+                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                   Mapa
+                 </a>`
+              : '';
+
+            let dotClass = 'dot-stop';
+            if (pIndex === 0) {
+              dotClass = 'dot-start';
+            } else if (pIndex === totalPoints - 1) {
+              dotClass = 'dot-end';
+            }
+
+            let kmHtml = '';
+            if (point.kmToNext && pIndex < totalPoints - 1) {
+              kmHtml = `
+                <div class="km-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>
+                  ${point.kmToNext}
+                </div>
+              `;
+            }
+
+            const isKmReturnHome =
+              point.kmToNext.toLowerCase().includes('volta para casa') ||
+              point.kmToNext.toLowerCase().includes('voltando pra casa') ||
+              point.name.toLowerCase().includes('volta para casa') ||
+              point.name.toLowerCase().includes('voltando pra casa');
+
+            const redBallHtml = isKmReturnHome
+              ? `<span class="return-red-ball">↡ 11 km</span>`
+              : '';
+
+            timelineHtml += `
+              <div class="timeline-item">
+                <div class="timeline-dot ${dotClass}"></div>
+                <div class="location-info">
+                  <span class="location-name">${point.name}${redBallHtml}</span>
+                  ${mapButton}
+                </div>
+                ${kmHtml}
+              </div>
+            `;
+          });
+
+          const basePriceKm = tripKmTotal * 2;
+          let extraReturnText = '';
+
+          if (hasReturnHome) {
+            extraReturnText = `
+              <div class="trip-calc-line">
+                <span>Adicional para voltar para casa</span>
+                <strong>R$ 4,00</strong>
+              </div>
+            `;
+          }
+
+          const safeObsText = tripObs.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+          const calcSummaryHtml = `
+            <div class="trip-calc-summary">
+              <div class="trip-calc-summary-title">
+                <span>Resumo da Corrida</span>
+                <span>R$ 2,00 / KM</span>
+              </div>
+              <div class="trip-calc-line">
+                <span>Soma dos KMs:</span>
+                <strong>${tripKmTotal.toFixed(1)} km</strong>
+              </div>
+              <div class="trip-calc-line">
+                <span>Valor Base (${tripKmTotal.toFixed(1)} km × R$ 2,00):</span>
+                <strong>${formatCurrency(basePriceKm)}</strong>
+              </div>
+              ${extraReturnText}
+              <div class="trip-calc-line" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border);">
+                <span>Valor com desconto:</span>
+                <strong style="color: var(--primary-dark); font-size: 0.92rem;">${formatCurrency(priceVal)}</strong>
+              </div>
+
+              <div class="trip-obs-line">
+                <span class="trip-obs-label">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                  Observação
+                </span>
+                <button class="btn-view-obs" onclick="event.stopPropagation(); openObsModal('${safeObsText}')">
+                  Ver
+                </button>
+              </div>
+            </div>
+          `;
+
+          const dateBadgeHtml = dateTimeStr
+            ? `<div class="trip-date">
+                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                 ${dateTimeStr}
+               </div>`
+            : '';
+
+          tripCard.innerHTML = `
+            <div class="trip-header">
+              <div class="trip-passenger-info">
+                <span class="trip-title">${tripTitleText}</span>
+                ${dateBadgeHtml}
+              </div>
+              <div class="trip-price-box">
+                <span class="trip-price-label">Valor</span>
+                <span class="trip-price-val">${formatCurrency(priceVal)}</span>
+              </div>
+            </div>
+
+            <div class="trip-body">
+              <div class="timeline">
+                ${timelineHtml}
+              </div>
+              ${calcSummaryHtml}
+            </div>
+
+            <div class="card-footer-toggle">
+              <span>Detalhes do trajeto</span>
+              <div class="toggle-arrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+            </div>
+          `;
+
+          container.appendChild(tripCard);
         });
 
-        function checkStatus() {
-            const now = new Date();
-            const currentTime = now.getHours() * 60 + now.getMinutes();
-            const [hA, mA] = configHorario.aberto.split(':').map(Number);
-            const [hF, mF] = configHorario.fechado.split(':').map(Number);
-            const openTime = hA * 60 + mA;
-            const closeTime = hF * 60 + mF;
+        const totalKmsComVolta = grandKmsTotal + (grandReturnHomeCount * 11);
+        const valorTotalBruto = totalKmsComVolta * 2;
+        const descontoCalculado = valorTotalBruto - grandTotal;
 
-            const badge = document.getElementById('status-badge');
-            const dot = document.getElementById('status-dot');
-            const label = document.getElementById('status-label');
-
-            if (currentTime >= openTime && currentTime <= closeTime) {
-                badge.className = "status-badge status-aberto";
-                dot.className = "dot dot-green";
-                label.innerText = "ABERTO";
-            } else {
-                badge.className = "status-badge status-fechado";
-                dot.className = "dot dot-red";
-                label.innerText = "FECHADO";
-            }
-        }
-
-        let totalSec = (56 * 60) + 48;
-        function countdown() {
-            if(totalSec <= 0) return;
-            totalSec--;
-        }
-
-        let cart = [];
-        let userLocation = "";
-
-        function addToCartByElement(id, event) {
-            const el = document.getElementById(id);
-            const name = el.querySelector('.prod-nome').innerText;
-            const priceStr = el.querySelector('.prod-preco-novo').innerText.replace('R$ ', '').replace(',', '.').trim();
-            const price = parseFloat(priceStr) || 0;
-            const img = el.querySelector('.prod-img').src;
-            addToCart(name, price, img, event);
-        }
-
-        function addToCart(name, price, img, event) {
-            const cake = document.createElement('div');
-            cake.innerText = '🎂';
-            cake.className = 'flying-cake';
-            cake.style.left = event.clientX + 'px';
-            cake.style.top = event.clientY + 'px';
-            document.body.appendChild(cake);
-            const cartBtn = document.querySelector('.cart-btn');
-            const cartRect = cartBtn.getBoundingClientRect();
-            setTimeout(() => {
-                cake.style.left = '50%';
-                cake.style.top = '50%';
-                cake.style.transform = 'translate(-50%, -50%) scale(3) rotate(20deg)';
-            }, 100);
-            setTimeout(() => {
-                cake.style.left = (cartRect.left + 15) + 'px';
-                cake.style.top = (cartRect.top + 15) + 'px';
-                cake.style.transform = 'scale(0.2) rotate(360deg)';
-                cake.style.opacity = '0.5';
-            }, 1400);
-            setTimeout(() => cake.remove(), 2800);
-            const itemExistente = cart.find(i => i.name === name);
-            if(itemExistente) { itemExistente.qty++; } else { cart.push({ name, price, img, qty: 1 }); }
-            renderCart();
-        }
-
-        function renderCart() {
-            const list = document.getElementById('cartItemsList');
-            const totalText = document.getElementById('totalPrice');
-            const floatingCart = document.getElementById('floatingCart');
-            list.innerHTML = '';
-            let total = 0;
-            if (cart.length > 0) { floatingCart.classList.add('cart-vibrant'); } else { floatingCart.classList.remove('cart-vibrant'); }
-            cart.forEach((item, index) => {
-                total += item.price * item.qty;
-                list.innerHTML += `
-                    <div class="cart-item">
-                        <img src="${item.img}" class="cart-item-img">
-                        <div class="cart-item-info">
-                            <strong>${item.name}</strong><br>
-                            <span style="color: var(--green)">R$ ${item.price.toFixed(2).replace('.', ',')}</span>
-                            <div class="cart-controls">
-                                <button class="btn-qty" onclick="changeQty(${index}, -1)">-</button>
-                                <span>${item.qty}</span>
-                                <button class="btn-qty" onclick="changeQty(${index}, 1)">+</button>
-                            </div>
-                        </div>
-                        <span class="btn-remove" onclick="removeItem(${index})">🗑️</span>
-                    </div>
-                `;
-            });
-            totalText.innerText = `Total: R$ ${total.toFixed(2).replace('.', ',')}`;
-        }
-
-        function changeQty(index, delta) {
-            cart[index].qty += delta;
-            if(cart[index].qty <= 0) return removeItem(index);
-            renderCart();
-        }
-
-        function removeItem(index) {
-            cart.splice(index, 1);
-            renderCart();
-        }
-
-        function openCart() { document.getElementById('cartModal').style.display = 'flex'; }
-        function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
-        function abrirFinalizar() {
-            if(cart.length === 0) return alert("Seu carrinho está vazio!");
-            document.getElementById('finalizarModal').style.display = 'flex';
-        }
-        function fecharFinalizar() { document.getElementById('finalizarModal').style.display = 'none'; }
-
-        function pegarLocalizacao() {
-            const btn = document.getElementById('btnLoc');
-            btn.innerText = "Buscando localização...";
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition((position) => {
-                    userLocation = `https://www.google.com/maps?q=${position.coords.latitude},${position.coords.longitude}`;
-                    btn.innerText = "Tudo Ok";
-                    btn.style.background = "var(--verde)";
-                    document.getElementById('areaNome').style.display = "block";
-                }, () => {
-                    alert("Ative a localização para continuar.");
-                    btn.innerText = "Confirmar Localização Exata";
-                });
-            }
-        }
-
-        const LINKS_PAGAMENTO_FIXOS = {
-            "15.00": "https://mpago.la/exemplo15reais",
-            "20.00": "https://mpago.la/exemplo20reais",
-            "30.00": "https://mpago.la/exemplo30reais",
-            "45.00": "https://mpago.la/exemplo45reais",
-            "50.00": "https://mpago.la/exemplo50reais",
-            "60.00": "https://mpago.la/exemplo60reais"
-        };
-
-        function enviarPedidoWhatsApp() {
-            const nome = document.getElementById('nomeCliente').value;
-            if(!nome) return alert("Por favor, digite seu nome.");
-            
-            let total = 0;
-            let itensTexto = "";
-            
-            cart.forEach(item => {
-                itensTexto += `- ${item.qty}x ${item.name} (R$ ${(item.price * item.qty).toFixed(2).replace('.', ',')})%0A`;
-                total += item.price * item.qty;
-            });
-
-            let totalChave = total.toFixed(2); 
-            let linkPagamento = LINKS_PAGAMENTO_FIXOS[totalChave];
-            let blocoPagamento = "";
-
-            if (linkPagamento) {
-                blocoPagamento = `*Link para Pagamento (Valor Exato):*%0A${linkPagamento}%0A%0A`;
-            } else {
-                blocoPagamento = `*Pagamento:*%0A_Aguarde o atendente enviar o link para o valor de R$ ${totalChave.replace('.', ',')}_%0A%0A`;
-            }
-
-            fetch(scriptURL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    cliente: nome,
-                    localizacao: userLocation,
-                    itens: cart.map(item => `${item.qty}x ${item.name}`).join(', '),
-                    total: totalChave
-                })
-            });
-
-            let mensagem = `*Novo Pedido - Delícias da Ely*%0A%0A`;
-            mensagem += `*Cliente:* ${nome}%0A`;
-            mensagem += `*Localização:* ${userLocation}%0A%0A`;
-            mensagem += `*Itens:*%0A${itensTexto}%0A`;
-            mensagem += `*Total: R$ ${totalChave.replace('.', ',')}*%0A%0A`;
-            mensagem += blocoPagamento;
-            mensagem += `*Métodos de Entrega:*%0A`;
-            mensagem += `No momento, não fazemos entregas 😔%0A%0A`;
-            mensagem += `😍🤩 Mas você pode vir buscar aqui em casa ou solicitar um uber/99 para vir fazer a retirada no local.`;
-
-            window.open(`https://wa.me/5562995679219?text=${mensagem}`, '_blank');
-        }
-
-    </script>
+        document.getElementById('cell-a50').innerText = totalKmsComVolta > 0 ? totalKmsComVolta.toFixed(1) + ' km' : '-';
+        document.getElementById('val-sem-desconto').innerText = formatCurrency(valorTotalBruto);
+        document.getElementById('val-com-desconto').innerText = formatCurrency(descontoCalculado > 0 ? descontoCalculado : 0);
+        document.getElementById('total-amount').innerText = formatCurrency(grandTotal);
+      },
+      error: function() {
+        document.getElementById('trips-container').innerHTML =
+          '<div class="error-msg">Erro ao carregar os dados. Certifique-se de que a origem está publicada na web como CSV.</div>';
+      }
+    });
+  </script>
 </body>
 </html>
